@@ -1,0 +1,75 @@
+{
+    // Tâches du projet : Terminal > Run Task…, ou boutons dans la barre d'état
+    //   Ctrl+Shift+B  -> Build
+    //   Flash         -> bouton "Flash" de la barre d'état (ou raccourci perso dans keybindings.json)
+    // Chemin du programmeur : bundle ST installé par l'extension (voir .settings/bundles.store.json)
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build",
+            "detail": "Compile le firmware (preset Debug)",
+            "type": "cmake",
+            "command": "build",
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "Clean",
+            "detail": "Supprime les fichiers compilés",
+            "type": "cmake",
+            "command": "clean",
+            "problemMatcher": []
+        },
+        {
+            "label": "Flash",
+            "detail": "Build puis téléverse le .elf via ST-LINK (SWD) et redémarre la carte",
+            "type": "process",
+            "command": "${env:CUBE_BUNDLE_PATH}/programmer/2.24.0+st.1/bin/STM32_Programmer_CLI.exe",
+            "args": [
+                "-c", "port=SWD", "mode=UR", "reset=HWrst",
+                "-w", "${workspaceFolder}/build/Debug/Padelec_main_uc_software.elf",
+                "-v",
+                "-rst"
+            ],
+            "dependsOn": "Build",
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+        },
+        {
+            "label": "Reset carte",
+            "detail": "Redémarre le STM32 sans reflasher",
+            "type": "process",
+            "command": "${env:CUBE_BUNDLE_PATH}/programmer/2.24.0+st.1/bin/STM32_Programmer_CLI.exe",
+            "args": ["-c", "port=SWD", "mode=UR", "-rst"],
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+        },
+        {
+            "label": "Effacer la flash",
+            "detail": "Efface toute la mémoire flash du STM32 (en cas de carte bloquée)",
+            "type": "process",
+            "command": "${env:CUBE_BUNDLE_PATH}/programmer/2.24.0+st.1/bin/STM32_Programmer_CLI.exe",
+            "args": ["-c", "port=SWD", "mode=UR", "-e", "all"],
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+        },
+        {
+            "label": "Normaliser LF (après CubeMX)",
+            "detail": "CubeMX réécrit ses fichiers en CRLF sous Windows : à lancer après chaque Generate Code",
+            "type": "process",
+            "command": "git",
+            "args": ["add", "--renormalize", "."],
+            "problemMatcher": [],
+            "presentation": { "reveal": "silent" }
+        },
+        {
+            "label": "Lister les ST-LINK",
+            "detail": "Affiche les sondes ST-LINK et ports COM détectés",
+            "type": "process",
+            "command": "${env:CUBE_BUNDLE_PATH}/programmer/2.24.0+st.1/bin/STM32_Programmer_CLI.exe",
+            "args": ["-l", "st"],
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+        }
+    ]
+}

@@ -1,0 +1,33 @@
+# Sorties de build STM32 (CMake / CubeIDE)
+build/
+Debug/
+Release/
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.map
+*.list
+*.bin
+*.hex
+
+# PlatformIO (ESP32)
+.pio/
+
+# VS Code : on garde seulement les configs partagées
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/c_cpp_properties.json
+.cache/
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+.DS_Store
+Thumbs.db

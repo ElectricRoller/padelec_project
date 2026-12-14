@@ -1,0 +1,16 @@
+# Normalise toutes les fins de ligne en LF (dans git et sur le disque)
+* text=auto eol=lf
+
+# Scripts Windows : CRLF obligatoire
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+
+# Fichiers binaires
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.elf  binary
+*.bin  binary
+*.hex  binary
+*.o    binary
+*.a    binary

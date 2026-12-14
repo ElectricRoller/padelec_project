@@ -1,0 +1,20 @@
+{
+    // F5 : compile, téléverse et démarre le debug (arrêt au début de main)
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "stlinkgdbtarget",
+            "request": "launch",
+            "name": "Debug STM32 (build + flash)",
+            "origin": "snippet",
+            "cwd": "${workspaceFolder}",
+            "preBuild": "${command:st-stm32-ide-debug-launch.build}",
+            "runEntry": "main",
+            "imagesAndSymbols": [
+                {
+                    "imageFileName": "${workspaceFolder}/build/Debug/Padelec_main_uc_software.elf"
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,40 @@
+{
+    // --- Généré par l'extension STM32Cube (ne pas modifier) ---
+    "cmake.cmakePath": "cube-cmake",
+    "cmake.configureArgs": [
+        "-DCMAKE_COMMAND=cube-cmake"
+    ],
+    "cmake.preferredGenerators": [
+        "Ninja"
+    ],
+    "stm32cube-ide-clangd.path": "cube",
+    "stm32cube-ide-clangd.arguments": [
+        "starm-clangd",
+        "--query-driver=${env:CUBE_BUNDLE_PATH}/gnu-tools-for-stm32/14.3.1+st.2/bin/arm-none-eabi-gcc*",
+        "--query-driver=${env:CUBE_BUNDLE_PATH}/gnu-tools-for-stm32/14.3.1+st.2/bin/arm-none-eabi-g++*"
+    ],
+
+    // --- Ajouts projet ---
+    // CMake : toujours les presets (Debug/Release), configuration auto à l'ouverture
+    "cmake.useCMakePresets": "always",
+    "cmake.configureOnOpen": true,
+
+    // Un seul moteur d'IntelliSense : clangd de ST (Ctrl+clic, F12, erreurs).
+    // L'IntelliSense Microsoft (cpptools) est désactivé pour éviter les doublons et conflits.
+    "C_Cpp.intelliSenseEngine": "disabled",
+
+    // Les fichiers générés n'encombrent pas la recherche
+    "search.exclude": {
+        "build/**": true,
+        "Debug/**": true
+    },
+    "files.eol": "\n",
+
+    // Boutons dans la barre d'état (extension "Task Buttons")
+    "VsCodeTaskButtons.showCounter": false,
+    "VsCodeTaskButtons.tasks": [
+        { "label": "$(tools) Build", "task": "Build", "tooltip": "Compiler (Ctrl+Shift+B)" },
+        { "label": "$(zap) Flash", "task": "Flash", "tooltip": "Compiler puis téléverser sur la carte" },
+        { "label": "$(debug-restart) Reset", "task": "Reset carte", "tooltip": "Redémarrer le STM32" }
+    ]
+}

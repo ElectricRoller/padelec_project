@@ -1,0 +1,9 @@
+{
+    // Extensions recommandées : VS Code les propose à l'ouverture du projet
+    "recommendations": [
+        "stmicroelectronics.stm32-vscode-extension",
+        "ms-vscode.cmake-tools",
+        "spencerwmiles.vscode-task-buttons",
+        "eclipse-cdt.serial-monitor"
+    ]
+}

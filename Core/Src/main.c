@@ -134,14 +134,15 @@ int main(void)
   MX_UART5_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  // Démarrage PWM
-
-  HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_1);
-  HAL_TIM_PWM_Start(&htim4, TIM_CHANNEL_1);
-  HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_2);
-  HAL_TIM_PWM_Start(&htim4, TIM_CHANNEL_2);
-  HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_3);
-  HAL_TIM_PWM_Start(&htim4, TIM_CHANNEL_3);
+  // Démarrage PWM complémentaires TIM8 : CHx = MOSFET haut, CHxN = MOSFET bas
+  // (CHxN est généré par le timer : complément de CHx + dead-time réglé dans CubeMX)
+  HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_1);     // PC6
+  HAL_TIMEx_PWMN_Start(&htim8, TIM_CHANNEL_1);  // PA5
+  HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_2);     // PC7
+  HAL_TIMEx_PWMN_Start(&htim8, TIM_CHANNEL_2);  // PB14
+  HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_3);     // PC8
+  HAL_TIMEx_PWMN_Start(&htim8, TIM_CHANNEL_3);  // PB1
+  // TIM4 n'est plus une PWM : c'est l'interface capteurs Hall (PB6/PB7/PB8)
   //HAL_ADC_Start_DMA(&hadc1, (uint32_t*)adc_dma_buf, 2);
   // start interrupt UART3
   HAL_UART_Receive_IT(&huart3, &rx_char, 1);
@@ -335,10 +336,10 @@ static void MX_TIM8_Init(void)
   htim8.Instance = TIM8;
   htim8.Init.Prescaler = 0;
   htim8.Init.CounterMode = TIM_COUNTERMODE_UP;
-  htim8.Init.Period = 65535;
+  htim8.Init.Period = 799;
   htim8.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
   htim8.Init.RepetitionCounter = 0;
-  htim8.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+  htim8.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_ENABLE;
   if (HAL_TIM_PWM_Init(&htim8) != HAL_OK)
   {
     Error_Handler();
@@ -371,7 +372,7 @@ static void MX_TIM8_Init(void)
   sBreakDeadTimeConfig.OffStateRunMode = TIM_OSSR_DISABLE;
   sBreakDeadTimeConfig.OffStateIDLEMode = TIM_OSSI_DISABLE;
   sBreakDeadTimeConfig.LockLevel = TIM_LOCKLEVEL_OFF;
-  sBreakDeadTimeConfig.DeadTime = 0;
+  sBreakDeadTimeConfig.DeadTime = 16;
   sBreakDeadTimeConfig.BreakState = TIM_BREAK_DISABLE;
   sBreakDeadTimeConfig.BreakPolarity = TIM_BREAKPOLARITY_HIGH;
   sBreakDeadTimeConfig.AutomaticOutput = TIM_AUTOMATICOUTPUT_DISABLE;
@@ -610,38 +611,36 @@ void read_adc_and_send(void)
     HAL_UART_Transmit(&huart3, (uint8_t *)tx_buf, strlen(tx_buf), 100);
 }
 
+// LED 1 = rouge (PC2), LED 2 = verte (PC3)
 bool set_led(int led, int state)
 {
+    GPIO_PinState s = state ? GPIO_PIN_SET : GPIO_PIN_RESET;
+
     if (led == 1) {
-        HAL_GPIO_WritePin(GPIOA,GPIO_PIN_5,
-                          state ? GPIO_PIN_SET : GPIO_PIN_RESET);
+        HAL_GPIO_WritePin(RED_LED_GPIO_Port, RED_LED_Pin, s);
+        return true;
+    }
+    if (led == 2) {
+        HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin, s);
         return true;
     }
     return false;
 }
 
+// channel = phase 1..3, percent = rapport cyclique du MOSFET haut (0..100 %)
+// Le MOSFET bas (CHxN) reçoit automatiquement le complément (+ dead-time) par TIM8.
 bool set_pwm(int channel, int percent)
 {
+    static const uint32_t tim_ch[3] = { TIM_CHANNEL_1, TIM_CHANNEL_2, TIM_CHANNEL_3 };
+
+    if (channel < 1 || channel > 3) return false;
     if (percent < 0 || percent > 100) return false;
 
-    uint32_t pulse = (htim4.Init.Period * percent) / 100;
+    uint32_t arr   = __HAL_TIM_GET_AUTORELOAD(&htim8);   // = Counter Period réglé dans CubeMX
+    uint32_t pulse = ((arr + 1U) * (uint32_t)percent) / 100U;
 
-    if (channel == 1) {
-        __HAL_TIM_SET_COMPARE(&htim8, TIM_CHANNEL_1, pulse );
-        __HAL_TIM_SET_COMPARE(&htim4, TIM_CHANNEL_1, htim4.Init.Period - pulse);
-        return true;
-    }
-    else if (channel == 2) {
-        __HAL_TIM_SET_COMPARE(&htim8, TIM_CHANNEL_2, pulse );
-        __HAL_TIM_SET_COMPARE(&htim4, TIM_CHANNEL_2, htim4.Init.Period - pulse);
-        return true;
-     }
-    else if (channel == 3) {
-        __HAL_TIM_SET_COMPARE(&htim8, TIM_CHANNEL_3, pulse );
-        __HAL_TIM_SET_COMPARE(&htim4, TIM_CHANNEL_3, htim4.Init.Period - pulse);
-        return true;
-     }
-    return false;
+    __HAL_TIM_SET_COMPARE(&htim8, tim_ch[channel - 1], pulse);
+    return true;
 }
 
 void process_command(char *cmd)

@@ -1,0 +1,4 @@
+# Dépendances de l'interface de supervision (GUI/interface.py)
+# Installation :  python -m pip install -r requirements.txt
+PyQt5>=5.15,<6      # fenêtre Qt + chargement du fichier UI/main.ui (uic)
+pyserial>=3.5       # communication série avec le STM32 (USART3)
