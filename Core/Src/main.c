@@ -34,7 +34,8 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-
+#define MOTOR_POLE_PAIRS  7   // TODO: confirm with the motor datasheet
+#define HALL_AVG_N        6   // average over 6 edges = 1 electrical turn
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -71,6 +72,13 @@ uint8_t rx_index = 0;
 #define NRF_CE_LOW()    HAL_GPIO_WritePin(CE_GPIO_Port, CE_Pin, GPIO_PIN_RESET)
 #define NRF_CSN_HIGH()  HAL_GPIO_WritePin(CSN_GPIO_Port, CSN_Pin, GPIO_PIN_SET)
 #define NRF_CSN_LOW()   HAL_GPIO_WritePin(CSN_GPIO_Port, CSN_Pin, GPIO_PIN_RESET)
+
+volatile uint32_t hall_dt[HALL_AVG_N];   // time between 2 Hall edges, in TIM4 ticks
+volatile uint8_t  hall_dt_idx = 0;
+volatile uint8_t  hall_dt_count = 0;
+volatile uint8_t  hall_prev = 0;
+volatile int8_t   hall_dir = 0;          // +1 / -1 depending on rotation direction
+volatile bool     hall_stopped = true;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -90,6 +98,8 @@ void send_response(char *msg);
 bool set_led(int led, int state);
 bool set_pwm(int channel, int percent);
 void process_command(char *cmd);
+uint8_t hall_read_state(void);
+int32_t hall_get_rpm(void);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -134,15 +144,22 @@ int main(void)
   MX_UART5_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-  // Démarrage PWM complémentaires TIM8 : CHx = MOSFET haut, CHxN = MOSFET bas
-  // (CHxN est généré par le timer : complément de CHx + dead-time réglé dans CubeMX)
+  // TIM8 PWM: CHx = high-side MOSFET, CHxN = low-side MOSFET (complement + dead time)
   HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_1);     // PC6
   HAL_TIMEx_PWMN_Start(&htim8, TIM_CHANNEL_1);  // PA5
   HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_2);     // PC7
   HAL_TIMEx_PWMN_Start(&htim8, TIM_CHANNEL_2);  // PB14
   HAL_TIM_PWM_Start(&htim8, TIM_CHANNEL_3);     // PC8
   HAL_TIMEx_PWMN_Start(&htim8, TIM_CHANNEL_3);  // PB1
-  // TIM4 n'est plus une PWM : c'est l'interface capteurs Hall (PB6/PB7/PB8)
+
+  // TIM4 Hall sensors: capture time between 2 edges + overflow IT (= motor stopped).
+  // URS: otherwise the counter reset on each Hall edge would also fire the update IT.
+  hall_prev = hall_read_state();
+  __HAL_TIM_URS_ENABLE(&htim4);
+  __HAL_TIM_CLEAR_FLAG(&htim4, TIM_FLAG_UPDATE);
+  __HAL_TIM_ENABLE_IT(&htim4, TIM_IT_UPDATE);
+  HAL_TIMEx_HallSensor_Start_IT(&htim4);
+
   //HAL_ADC_Start_DMA(&hadc1, (uint32_t*)adc_dma_buf, 2);
   // start interrupt UART3
   HAL_UART_Receive_IT(&huart3, &rx_char, 1);
@@ -289,7 +306,7 @@ static void MX_TIM4_Init(void)
 
   /* USER CODE END TIM4_Init 1 */
   htim4.Instance = TIM4;
-  htim4.Init.Prescaler = 0;
+  htim4.Init.Prescaler = 15;
   htim4.Init.CounterMode = TIM_COUNTERMODE_UP;
   htim4.Init.Period = 65535;
   htim4.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
@@ -554,7 +571,7 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
     if (huart->Instance == USART3) {
 
         if (rx_char == '\n') {
-            rx_buffer[rx_index] = '\0';  // Fin de chaîne
+            rx_buffer[rx_index] = '\0';  // End of string
 
             process_command(rx_buffer);
             rx_index = 0;
@@ -611,7 +628,7 @@ void read_adc_and_send(void)
     HAL_UART_Transmit(&huart3, (uint8_t *)tx_buf, strlen(tx_buf), 100);
 }
 
-// LED 1 = rouge (PC2), LED 2 = verte (PC3)
+// LED 1 = red, LED 2 = green
 bool set_led(int led, int state)
 {
     GPIO_PinState s = state ? GPIO_PIN_SET : GPIO_PIN_RESET;
@@ -627,8 +644,6 @@ bool set_led(int led, int state)
     return false;
 }
 
-// channel = phase 1..3, percent = rapport cyclique du MOSFET haut (0..100 %)
-// Le MOSFET bas (CHxN) reçoit automatiquement le complément (+ dead-time) par TIM8.
 bool set_pwm(int channel, int percent)
 {
     static const uint32_t tim_ch[3] = { TIM_CHANNEL_1, TIM_CHANNEL_2, TIM_CHANNEL_3 };
@@ -636,11 +651,76 @@ bool set_pwm(int channel, int percent)
     if (channel < 1 || channel > 3) return false;
     if (percent < 0 || percent > 100) return false;
 
-    uint32_t arr   = __HAL_TIM_GET_AUTORELOAD(&htim8);   // = Counter Period réglé dans CubeMX
+    uint32_t arr   = __HAL_TIM_GET_AUTORELOAD(&htim8);
     uint32_t pulse = ((arr + 1U) * (uint32_t)percent) / 100U;
 
     __HAL_TIM_SET_COMPARE(&htim8, tim_ch[channel - 1], pulse);
     return true;
+}
+
+// 1..6 = rotor sector, 0 or 7 = sensor fault
+uint8_t hall_read_state(void)
+{
+    uint8_t a = (HAL_GPIO_ReadPin(HALL_SENSOR_A_GPIO_Port, HALL_SENSOR_A_Pin) == GPIO_PIN_SET);
+    uint8_t b = (HAL_GPIO_ReadPin(HALL_SENSOR_B_GPIO_Port, HALL_SENSOR_B_Pin) == GPIO_PIN_SET);
+    uint8_t c = (HAL_GPIO_ReadPin(HALL_SENSOR_C_GPIO_Port, HALL_SENSOR_C_Pin) == GPIO_PIN_SET);
+    return (uint8_t)((c << 2) | (b << 1) | a);
+}
+
+// TIM4 tick frequency (APB1 timer clock is x2 when the APB1 prescaler is not 1)
+static uint32_t hall_tick_hz(void)
+{
+    uint32_t f = HAL_RCC_GetPCLK1Freq();
+    if ((RCC->CFGR & RCC_CFGR_PPRE1) != RCC_CFGR_PPRE1_DIV1) f *= 2U;
+    return f / (htim4.Instance->PSC + 1U);
+}
+
+// Hall edge: TIM4 captured the time since the previous edge, then reset its counter
+void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
+{
+    if (htim->Instance != TIM4) return;
+
+    uint32_t dt = HAL_TIM_ReadCapturedValue(htim, TIM_CHANNEL_1);
+    uint8_t  s  = hall_read_state();
+
+    // code order in one direction: 1 -> 3 -> 2 -> 6 -> 4 -> 5 -> 1
+    static const uint8_t next[8] = { 0, 3, 6, 2, 5, 1, 4, 0 };
+    if (next[hall_prev] == s)      hall_dir = 1;
+    else if (next[s] == hall_prev) hall_dir = -1;
+    hall_prev = s;
+
+    // first edge after a stop: the counter overflowed, dt is not valid
+    if (hall_stopped) { hall_stopped = false; return; }
+
+    hall_dt[hall_dt_idx] = dt;
+    hall_dt_idx = (hall_dt_idx + 1U) % HALL_AVG_N;
+    if (hall_dt_count < HALL_AVG_N) hall_dt_count++;
+}
+
+// TIM4 overflow: no Hall edge for 65536 ticks -> motor considered stopped
+void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
+{
+    if (htim->Instance != TIM4) return;
+    hall_stopped = true;
+    hall_dt_count = 0;
+    hall_dt_idx = 0;
+}
+
+// Signed mechanical RPM (sign = direction): RPM = 60 / (6 x pole pairs x dt)
+int32_t hall_get_rpm(void)
+{
+    uint32_t sum = 0;
+    uint8_t n;
+
+    __disable_irq();
+    n = hall_dt_count;
+    for (uint8_t i = 0; i < n; i++) sum += hall_dt[i];
+    __enable_irq();
+
+    if (n == 0 || sum == 0) return 0;
+
+    float dt_s = ((float)sum / n) / (float)hall_tick_hz();
+    return (int32_t)(hall_dir * 60.0f / (6.0f * MOTOR_POLE_PAIRS * dt_s));
 }
 
 void process_command(char *cmd)
@@ -680,6 +760,18 @@ void process_command(char *cmd)
         } else {
             send_response("KO\n");
         }
+    }
+
+    // ----- HALL -----
+    else if (strcmp(type, "HALL") == 0) {
+        snprintf(msg, sizeof(msg), "HALL:%u\r\n", hall_read_state());
+        send_response(msg);
+    }
+
+    // ----- SPEED -----
+    else if (strcmp(type, "SPEED") == 0) {
+        snprintf(msg, sizeof(msg), "SPEED:%ld\r\n", (long)hall_get_rpm());
+        send_response(msg);
     }
 
     else {
