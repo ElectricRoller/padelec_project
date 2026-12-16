@@ -1,4 +1,8 @@
 # Dépendances de l'interface de supervision (GUI/interface.py)
-# Installation :  python -m pip install -r requirements.txt
+# Installation (depuis la racine du dépôt, venv ignoré par git) :
+#   py -3 -m venv GUI/.venv
+#   GUI/.venv/Scripts/python -m pip install -r GUI/requirements.txt
+# Lancement :
+#   GUI/.venv/Scripts/python GUI/interface.py
 PyQt5>=5.15,<6      # fenêtre Qt + chargement du fichier UI/main.ui (uic)
 pyserial>=3.5       # communication série avec le STM32 (USART3)

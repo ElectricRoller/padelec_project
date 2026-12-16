@@ -1,0 +1,21 @@
+{
+  "serial": {
+    "default_port": "",
+    "baudrate": 115200,
+    "baudrates": [9600, 19200, 38400, 57600, 115200, 230400],
+    "timeout_s": 0.3
+  },
+  "polling": {
+    "period_ms": 200
+  },
+  "pwm": {
+    "max_percent": 100,
+    "zero_on_disconnect": true
+  },
+  "ui": {
+    "port_autorefresh_ms": 2000
+  },
+  "console": {
+    "max_lines": 1000
+  }
+}

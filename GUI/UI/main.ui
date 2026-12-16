@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <ui version="4.0">
  <class>MainWindow</class>
  <widget class="QMainWindow" name="MainWindow">
@@ -6,969 +6,900 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>800</width>
-    <height>600</height>
+    <width>980</width>
+    <height>780</height>
    </rect>
   </property>
+  <property name="minimumSize">
+   <size>
+    <width>860</width>
+    <height>600</height>
+   </size>
+  </property>
   <property name="windowTitle">
-   <string>MainWindow</string>
+   <string>Padelec — Microcontroller Tester</string>
   </property>
   <property name="styleSheet">
-   <string notr="true"/>
+   <string notr="true">/* ---------- Group boxes ---------- */
+QGroupBox {
+    font-weight: bold;
+    border: 1px solid #b0b0b0;
+    border-radius: 8px;
+    margin-top: 12px;
+    padding: 8px;
+}
+QGroupBox::title {
+    subcontrol-origin: margin;
+    left: 10px;
+    padding: 0 4px;
+}
+
+/* ---------- Test tabs ---------- */
+QTabBar::tab {
+    font-weight: bold;
+    min-width: 90px;
+    padding: 6px 14px;
+}
+
+/* ---------- LED buttons ---------- */
+QPushButton#ledOnButton_1, QPushButton#ledOnButton_2, QPushButton#ledOnButton_3 {
+    border-radius: 12px;
+    border: 2px solid #555555;
+    padding: 6px 16px;
+    font-weight: bold;
+    color: white;
+    min-width: 70px;
+}
+QPushButton[ledState="off"] {   /* OFF (red) */
+    background-color: #ff4d4d;
+    border: 2px solid #b30000;
+}
+QPushButton[ledState="on"] {    /* ON (green) */
+    background-color: #00c800;
+    border: 2px solid #008800;
+}
+QPushButton#ledOnButton_1:disabled, QPushButton#ledOnButton_2:disabled, QPushButton#ledOnButton_3:disabled {
+    background-color: #c8c8c8;
+    border: 2px solid #9e9e9e;
+    color: #f0f0f0;
+}
+
+/* ---------- Connect / Disconnect / All to zero ---------- */
+QPushButton#connectButton, QPushButton#disconnectButton, QPushButton#allZeroButton {
+    color: white;
+    border-radius: 10px;
+    padding: 8px 18px;
+    font-weight: bold;
+}
+QPushButton#connectButton { background-color: #2eaa1a; border: 2px solid #1e7a10; }
+QPushButton#connectButton:hover { background-color: #3bc622; }
+QPushButton#connectButton:pressed { background-color: #168004; }
+QPushButton#disconnectButton { background-color: #e04040; border: 2px solid #b30000; }
+QPushButton#disconnectButton:hover { background-color: #ff6666; }
+QPushButton#disconnectButton:pressed { background-color: #b30000; }
+QPushButton#allZeroButton { background-color: #ff8c00; border: 2px solid #b35f00; }
+QPushButton#allZeroButton:hover { background-color: #ffa333; }
+QPushButton#allZeroButton:pressed { background-color: #b35f00; }
+QPushButton#connectButton:disabled, QPushButton#disconnectButton:disabled, QPushButton#allZeroButton:disabled {
+    background-color: #c8c8c8;
+    border: 2px solid #9e9e9e;
+    color: #f0f0f0;
+}
+
+/* ---------- PWM sliders ---------- */
+QSlider::groove:vertical {
+    background: #ffffff;
+    width: 8px;
+    border-radius: 4px;
+    margin: 10px 0;
+}
+QSlider::add-page:vertical {
+    background: qlineargradient(x1:0, y1:1, x2:0, y2:0, stop:0 #0072ff, stop:1 #00c6ff);
+    border-radius: 4px;
+}
+QSlider::sub-page:vertical {
+    background: #ffffff;
+    border-radius: 4px;
+}
+QSlider::handle:vertical {
+    background: #ffffff;
+    border: 2px solid #0072ff;
+    height: 20px;
+    margin: -5px 0;
+    border-radius: 10px;
+}
+QSlider::add-page:vertical:disabled { background: #c8c8c8; }
+QSlider::handle:vertical:disabled { border: 2px solid #9e9e9e; }
+
+/* ---------- LCD readouts ---------- */
+QLCDNumber {
+    background-color: #1e1e1e;
+    color: #00c6ff;
+    border-radius: 10px;
+    border: 2px solid #0072ff;
+    padding: 4px;
+}
+
+/* ---------- Hall state ---------- */
+QLabel#hall_state_value {
+    background-color: #1e1e1e;
+    color: #00c6ff;
+    border: 2px solid #0072ff;
+    border-radius: 10px;
+    padding: 4px 24px;
+}
+QLabel#hall_status {
+    font-weight: bold;
+    border-radius: 8px;
+    padding: 6px 14px;
+    color: white;
+    background-color: #9e9e9e;
+}
+QLabel#hall_status[hallState="ok"] { background-color: #2eaa1a; }
+QLabel#hall_status[hallState="fault"] { background-color: #e04040; }
+
+/* ---------- Console ---------- */
+QPlainTextEdit#console_output {
+    background-color: #1e1e1e;
+    color: #d4d4d4;
+    border-radius: 6px;
+}
+
+/* ---------- NRF / ESP32 indicators ---------- */
+QCheckBox#nrf_state, QCheckBox#esp32_state {
+    spacing: 6px;
+    background: transparent;
+    font-weight: bold;
+}
+QCheckBox#nrf_state::indicator, QCheckBox#esp32_state::indicator {
+    width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    border: 2px solid #555555;
+    background-color: #ff0000;
+}
+</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <widget class="QPushButton" name="ledOnButton_1">
-    <property name="geometry">
-     <rect>
-      <x>300</x>
-      <y>260</y>
-      <width>91</width>
-      <height>31</height>
-     </rect>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">QPushButton {
-    border-radius: 12px;
-    border: 2px solid #555555;
-    padding: 8px 16px;
-    font-weight: bold;
-    color: white;
-}
-
-/* État OFF (rouge) */
-QPushButton[ledState=&quot;off&quot;] {
-    background-color: #ff4d4d;
-    border: 2px solid #b30000;
-}
-
-/* État ON (vert) */
-QPushButton[ledState=&quot;on&quot;] {
-    background-color: #00ff00;
-    border: 2px solid #00aa00;
-}</string>
-    </property>
-    <property name="text">
-     <string>ON</string>
-    </property>
-   </widget>
-   <widget class="QSlider" name="verticalSlider_pwm1">
-    <property name="geometry">
-     <rect>
-      <x>60</x>
-      <y>270</y>
-      <width>31</width>
-      <height>160</height>
-     </rect>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">QSlider::groove:vertical {
-    background: #ffffff;
-    width: 8px;
-    border-radius: 4px;
-    margin: 10px 0; /* ajoute un espace en haut et en bas */
-}
-
-QSlider::add-page:vertical {
-    background: qlineargradient(
-        x1:0, y1:1,
-        x2:0, y2:0,
-        stop:0 #0072ff,
-        stop:1 #00c6ff
-    );
-    border-radius: 4px;
-}
-
-QSlider::sub-page:vertical {
-    background: #ffffff;
-    border-radius: 4px;
-}
-
-QSlider::handle:vertical {
-    background: #ffffff;
-    border: 2px solid #0072ff;
-    height: 20px;
-    margin: -5px 0; /* ajusté pour rester dans le groove */
-    border-radius: 10px;
-}
-</string>
-    </property>
-    <property name="maximum">
-     <number>100</number>
-    </property>
-    <property name="orientation">
-     <enum>Qt::Vertical</enum>
-    </property>
-   </widget>
-   <widget class="QSlider" name="verticalSlider_pwm2">
-    <property name="geometry">
-     <rect>
-      <x>130</x>
-      <y>270</y>
-      <width>31</width>
-      <height>161</height>
-     </rect>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">QSlider::groove:vertical {
-    background: #ffffff;
-    width: 8px;
-    border-radius: 4px;
-    margin: 10px 0; /* ajoute un espace en haut et en bas */
-}
-
-QSlider::add-page:vertical {
-    background: qlineargradient(
-        x1:0, y1:1,
-        x2:0, y2:0,
-        stop:0 #0072ff,
-        stop:1 #00c6ff
-    );
-    border-radius: 4px;
-}
-
-QSlider::sub-page:vertical {
-    background: #ffffff;
-    border-radius: 4px;
-}
-
-QSlider::handle:vertical {
-    background: #ffffff;
-    border: 2px solid #0072ff;
-    height: 20px;
-    margin: -5px 0; /* ajusté pour rester dans le groove */
-    border-radius: 10px;
-}
-</string>
-    </property>
-    <property name="maximum">
-     <number>100</number>
-    </property>
-    <property name="orientation">
-     <enum>Qt::Vertical</enum>
-    </property>
-   </widget>
-   <widget class="QLabel" name="pwm_value1">
-    <property name="geometry">
-     <rect>
-      <x>60</x>
-      <y>440</y>
-      <width>41</width>
-      <height>21</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="text">
-     <string>%</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignCenter</set>
-    </property>
-   </widget>
-   <widget class="QLabel" name="pwm_value2">
-    <property name="geometry">
-     <rect>
-      <x>120</x>
-      <y>440</y>
-      <width>41</width>
-      <height>21</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="text">
-     <string>%</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignCenter</set>
-    </property>
-   </widget>
-   <widget class="QLabel" name="pwm_value3">
-    <property name="geometry">
-     <rect>
-      <x>190</x>
-      <y>440</y>
-      <width>31</width>
-      <height>21</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="text">
-     <string>%</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignCenter</set>
-    </property>
-   </widget>
-   <widget class="QLCDNumber" name="lcdNumber_ia">
-    <property name="geometry">
-     <rect>
-      <x>480</x>
-      <y>260</y>
-      <width>64</width>
-      <height>41</height>
-     </rect>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">QLCDNumber {
-    background-color: #1e1e1e;       /* fond sombre */
-    color: #00c6ff;                  /* chiffres lumineux bleu */
-    border-radius: 10px;             /* coins arrondis */
-    border: 2px solid #0072ff;       /* contour */
-    padding: 5px;
-    selection-background-color: #00c6ff;
-}
-
-QLCDNumber::segment {
-    color: #00c6ff;                  /* couleur segments */
-}
-
-QLCDNumber::segment:off {
-    color: #2c2f33;                  /* segments éteints */
-}
-</string>
-    </property>
-    <property name="segmentStyle">
-     <enum>QLCDNumber::Filled</enum>
-    </property>
-    <property name="intValue" stdset="0">
-     <number>0</number>
-    </property>
-   </widget>
-   <widget class="QLabel" name="label_11">
-    <property name="geometry">
-     <rect>
-      <x>470</x>
-      <y>320</y>
-      <width>81</width>
-      <height>16</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="text">
-     <string>Ib (A)</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignCenter</set>
-    </property>
-   </widget>
-   <widget class="QLabel" name="label_12">
-    <property name="geometry">
-     <rect>
-      <x>470</x>
-      <y>400</y>
-      <width>81</width>
-      <height>16</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="text">
-     <string>Ic (A)</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignCenter</set>
-    </property>
-   </widget>
-   <widget class="QLabel" name="label_13">
-    <property name="geometry">
-     <rect>
-      <x>580</x>
-      <y>210</y>
-      <width>171</width>
-      <height>31</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <pointsize>11</pointsize>
-      <weight>75</weight>
-      <italic>false</italic>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="text">
-     <string>Power Voltage (V)</string>
-    </property>
-   </widget>
-   <widget class="QLabel" name="label_14">
-    <property name="geometry">
-     <rect>
-      <x>580</x>
-      <y>340</y>
-      <width>181</width>
-      <height>31</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="text">
-     <string>Motor Velocity (RPM)</string>
-    </property>
-   </widget>
-   <widget class="QPushButton" name="connectButton">
-    <property name="geometry">
-     <rect>
-      <x>350</x>
-      <y>90</y>
-      <width>131</width>
-      <height>61</height>
-     </rect>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">QPushButton#connectButton {
-    background-color: #2edb0f;
-    color: white;
-    border-radius: 12px;
-    border: 2px solid #005bb5;
-    padding: 6px 12px;
-    font-weight: bold;
-}
-
-QPushButton#connectButton:hover {
-    background-color: #3bf21b;
-}
-
-QPushButton#connectButton:pressed {
-    background-color: #168004;
-}</string>
-    </property>
-    <property name="text">
-     <string>Connect</string>
-    </property>
-   </widget>
-   <widget class="QPushButton" name="disconnectButton">
-    <property name="geometry">
-     <rect>
-      <x>490</x>
-      <y>90</y>
-      <width>131</width>
-      <height>61</height>
-     </rect>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">QPushButton#disconnectButton {
-    background-color: #ff4d4d;
-    color: white;
-    border-radius: 8px;
-    border: 2px solid #b30000;
-    padding: 6px 12px;
-    font-weight: bold;
-}
-
-QPushButton#disconnectButton:hover {
-    background-color: #ff6666;
-}
-
-QPushButton#disconnectButton:pressed {
-    background-color: #b30000;
-}
-</string>
-    </property>
-    <property name="text">
-     <string>Disconnect</string>
-    </property>
-   </widget>
-   <widget class="QSlider" name="verticalSlider_pwm3">
-    <property name="geometry">
-     <rect>
-      <x>190</x>
-      <y>270</y>
-      <width>31</width>
-      <height>161</height>
-     </rect>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">QSlider::groove:vertical {
-    background: #ffffff;
-    width: 8px;
-    border-radius: 4px;
-    margin: 10px 0; /* ajoute un espace en haut et en bas */
-}
-
-QSlider::add-page:vertical {
-    background: qlineargradient(
-        x1:0, y1:1,
-        x2:0, y2:0,
-        stop:0 #0072ff,
-        stop:1 #00c6ff
-    );
-    border-radius: 4px;
-}
-
-QSlider::sub-page:vertical {
-    background: #ffffff;
-    border-radius: 4px;
-}
-
-QSlider::handle:vertical {
-    background: #ffffff;
-    border: 2px solid #0072ff;
-    height: 20px;
-    margin: -5px 0; /* ajusté pour rester dans le groove */
-    border-radius: 10px;
-}
-</string>
-    </property>
-    <property name="maximum">
-     <number>100</number>
-    </property>
-    <property name="orientation">
-     <enum>Qt::Vertical</enum>
-    </property>
-   </widget>
-   <widget class="QCheckBox" name="nrf_state">
-    <property name="geometry">
-     <rect>
-      <x>670</x>
-      <y>100</y>
-      <width>121</width>
-      <height>41</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">QCheckBox {
-    spacing: 0px; /* pas d’espace texte / indicateur */
-    background: transparent;
-}
-
-QCheckBox::indicator {
-    width: 20px;
-    height: 20px;
-    border-radius: 10px; /* cercle parfait */
-    border: 2px solid #555555; /* contour gris */
-    background-color: #ff0000; /* rouge par défaut (OFF) */
-}
-</string>
-    </property>
-    <property name="text">
-     <string>    NRF</string>
-    </property>
-   </widget>
-   <widget class="QLCDNumber" name="lcdNumber_ib">
-    <property name="geometry">
-     <rect>
-      <x>480</x>
-      <y>340</y>
-      <width>64</width>
-      <height>41</height>
-     </rect>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">QLCDNumber {
-    background-color: #1e1e1e;       /* fond sombre */
-    color: #00c6ff;                  /* chiffres lumineux bleu */
-    border-radius: 10px;             /* coins arrondis */
-    border: 2px solid #0072ff;       /* contour */
-    padding: 5px;
-    selection-background-color: #00c6ff;
-}
-
-QLCDNumber::segment {
-    color: #00c6ff;                  /* couleur segments */
-}
-
-QLCDNumber::segment:off {
-    color: #2c2f33;                  /* segments éteints */
-}
-</string>
-    </property>
-   </widget>
-   <widget class="QLCDNumber" name="lcdNumber_ic">
-    <property name="geometry">
-     <rect>
-      <x>480</x>
-      <y>420</y>
-      <width>64</width>
-      <height>41</height>
-     </rect>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">QLCDNumber {
-    background-color: #1e1e1e;       /* fond sombre */
-    color: #00c6ff;                  /* chiffres lumineux bleu */
-    border-radius: 10px;             /* coins arrondis */
-    border: 2px solid #0072ff;       /* contour */
-    padding: 5px;
-    selection-background-color: #00c6ff;
-}
-
-QLCDNumber::segment {
-    color: #00c6ff;                  /* couleur segments */
-}
-
-QLCDNumber::segment:off {
-    color: #2c2f33;                  /* segments éteints */
-}
-</string>
-    </property>
-   </widget>
-   <widget class="QLCDNumber" name="lcdNumber_voltage">
-    <property name="geometry">
-     <rect>
-      <x>580</x>
-      <y>250</y>
-      <width>131</width>
-      <height>81</height>
-     </rect>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">QLCDNumber {
-    background-color: #1e1e1e;       /* fond sombre */
-    color: #00c6ff;                  /* chiffres lumineux bleu */
-    border-radius: 10px;             /* coins arrondis */
-    border: 2px solid #0072ff;       /* contour */
-    padding: 5px;
-    selection-background-color: #00c6ff;
-}
-
-QLCDNumber::segment {
-    color: #00c6ff;                  /* couleur segments */
-}
-
-QLCDNumber::segment:off {
-    color: #2c2f33;                  /* segments éteints */
-}
-</string>
-    </property>
-   </widget>
-   <widget class="QLCDNumber" name="lcdNumber_velocity">
-    <property name="geometry">
-     <rect>
-      <x>580</x>
-      <y>380</y>
-      <width>131</width>
-      <height>81</height>
-     </rect>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">QLCDNumber {
-    background-color: #1e1e1e;       /* fond sombre */
-    color: #00c6ff;                  /* chiffres lumineux bleu */
-    border-radius: 10px;             /* coins arrondis */
-    border: 2px solid #0072ff;       /* contour */
-    padding: 5px;
-    selection-background-color: #00c6ff;
-}
-
-QLCDNumber::segment {
-    color: #00c6ff;                  /* couleur segments */
-}
-
-QLCDNumber::segment:off {
-    color: #2c2f33;                  /* segments éteints */
-}
-</string>
-    </property>
-   </widget>
-   <widget class="QPushButton" name="ledOnButton_2">
-    <property name="geometry">
-     <rect>
-      <x>300</x>
-      <y>340</y>
-      <width>91</width>
-      <height>31</height>
-     </rect>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">QPushButton {
-    border-radius: 12px;
-    border: 2px solid #555555;
-    padding: 8px 16px;
-    font-weight: bold;
-    color: white;
-}
-
-/* État OFF (rouge) */
-QPushButton[ledState=&quot;off&quot;] {
-    background-color: #ff4d4d;
-    border: 2px solid #b30000;
-}
-
-/* État ON (vert) */
-QPushButton[ledState=&quot;on&quot;] {
-    background-color: #00ff00;
-    border: 2px solid #00aa00;
-}</string>
-    </property>
-    <property name="text">
-     <string>ON</string>
-    </property>
-   </widget>
-   <widget class="QPushButton" name="ledOnButton_3">
-    <property name="geometry">
-     <rect>
-      <x>300</x>
-      <y>420</y>
-      <width>91</width>
-      <height>31</height>
-     </rect>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">QPushButton {
-    border-radius: 12px;
-    border: 2px solid #555555;
-    padding: 8px 16px;
-    font-weight: bold;
-    color: white;
-}
-
-/* État OFF (rouge) */
-QPushButton[ledState=&quot;off&quot;] {
-    background-color: #ff4d4d;
-    border: 2px solid #b30000;
-}
-
-/* État ON (vert) */
-QPushButton[ledState=&quot;on&quot;] {
-    background-color: #00ff00;
-    border: 2px solid #00aa00;
-}</string>
-    </property>
-    <property name="text">
-     <string>ON</string>
-    </property>
-   </widget>
-   <widget class="QLabel" name="label_16">
-    <property name="geometry">
-     <rect>
-      <x>310</x>
-      <y>320</y>
-      <width>81</width>
-      <height>16</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="text">
-     <string>LED 2</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignCenter</set>
-    </property>
-   </widget>
-   <widget class="QLabel" name="label_17">
-    <property name="geometry">
-     <rect>
-      <x>310</x>
-      <y>400</y>
-      <width>81</width>
-      <height>16</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="text">
-     <string>LED 3</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignCenter</set>
-    </property>
-   </widget>
-   <widget class="QLabel" name="label_18">
-    <property name="geometry">
-     <rect>
-      <x>40</x>
-      <y>240</y>
-      <width>81</width>
-      <height>16</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <family>Ubuntu</family>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="styleSheet">
-     <string notr="true"/>
-    </property>
-    <property name="text">
-     <string>PWM 1</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignCenter</set>
-    </property>
-   </widget>
-   <widget class="QLabel" name="label_19">
-    <property name="geometry">
-     <rect>
-      <x>110</x>
-      <y>240</y>
-      <width>81</width>
-      <height>16</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <family>Ubuntu</family>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="styleSheet">
-     <string notr="true"/>
-    </property>
-    <property name="text">
-     <string>PWM 2</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignCenter</set>
-    </property>
-   </widget>
-   <widget class="QLabel" name="label_20">
-    <property name="geometry">
-     <rect>
-      <x>170</x>
-      <y>240</y>
-      <width>81</width>
-      <height>16</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <family>Ubuntu</family>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="styleSheet">
-     <string notr="true"/>
-    </property>
-    <property name="text">
-     <string>PWM 3</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignCenter</set>
-    </property>
-   </widget>
-   <widget class="QLabel" name="label_21">
-    <property name="geometry">
-     <rect>
-      <x>470</x>
-      <y>240</y>
-      <width>81</width>
-      <height>16</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="text">
-     <string>Ia (A)</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignCenter</set>
-    </property>
-   </widget>
-   <widget class="QLabel" name="label_22">
-    <property name="geometry">
-     <rect>
-      <x>310</x>
-      <y>240</y>
-      <width>81</width>
-      <height>16</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="text">
-     <string>LED 1</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignCenter</set>
-    </property>
-   </widget>
-   <widget class="QLabel" name="label">
-    <property name="geometry">
-     <rect>
-      <x>60</x>
-      <y>10</y>
-      <width>691</width>
-      <height>51</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <pointsize>20</pointsize>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="text">
-     <string>MICROCONTROLLOR TESTER</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignCenter</set>
-    </property>
-   </widget>
-   <widget class="QCheckBox" name="esp32_state">
-    <property name="geometry">
-     <rect>
-      <x>670</x>
-      <y>140</y>
-      <width>121</width>
-      <height>41</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="styleSheet">
-     <string notr="true">QCheckBox {
-    spacing: 0px; /* pas d’espace texte / indicateur */
-    background: transparent;
-}
-
-QCheckBox::indicator {
-    width: 20px;
-    height: 20px;
-    border-radius: 10px; /* cercle parfait */
-    border: 2px solid #555555; /* contour gris */
-    background-color: #ff0000; /* rouge par défaut (OFF) */
-}
-
-</string>
-    </property>
-    <property name="text">
-     <string>    ESP32</string>
-    </property>
-   </widget>
-   <widget class="QComboBox" name="serial_port_liste">
-    <property name="geometry">
-     <rect>
-      <x>40</x>
-      <y>110</y>
-      <width>281</width>
-      <height>31</height>
-     </rect>
-    </property>
-    <property name="currentText">
-     <string extracomment="&lt;serial_port&gt;"/>
-    </property>
-   </widget>
-   <widget class="QLabel" name="label_23">
-    <property name="geometry">
-     <rect>
-      <x>40</x>
-      <y>90</y>
-      <width>111</width>
-      <height>16</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <family>Ubuntu</family>
-      <weight>75</weight>
-      <bold>true</bold>
-     </font>
-    </property>
-    <property name="styleSheet">
-     <string notr="true"/>
-    </property>
-    <property name="text">
-     <string>Serial Port :</string>
-    </property>
-    <property name="alignment">
-     <set>Qt::AlignCenter</set>
-    </property>
-   </widget>
-   <zorder>lcdNumber_voltage</zorder>
-   <zorder>ledOnButton_1</zorder>
-   <zorder>verticalSlider_pwm1</zorder>
-   <zorder>verticalSlider_pwm2</zorder>
-   <zorder>pwm_value1</zorder>
-   <zorder>pwm_value2</zorder>
-   <zorder>pwm_value3</zorder>
-   <zorder>lcdNumber_ia</zorder>
-   <zorder>label_11</zorder>
-   <zorder>label_12</zorder>
-   <zorder>label_13</zorder>
-   <zorder>label_14</zorder>
-   <zorder>connectButton</zorder>
-   <zorder>disconnectButton</zorder>
-   <zorder>verticalSlider_pwm3</zorder>
-   <zorder>nrf_state</zorder>
-   <zorder>lcdNumber_ib</zorder>
-   <zorder>lcdNumber_ic</zorder>
-   <zorder>lcdNumber_velocity</zorder>
-   <zorder>ledOnButton_2</zorder>
-   <zorder>ledOnButton_3</zorder>
-   <zorder>label_16</zorder>
-   <zorder>label_17</zorder>
-   <zorder>label_18</zorder>
-   <zorder>label_19</zorder>
-   <zorder>label_20</zorder>
-   <zorder>label_21</zorder>
-   <zorder>label_22</zorder>
-   <zorder>label</zorder>
-   <zorder>esp32_state</zorder>
-   <zorder>serial_port_liste</zorder>
-   <zorder>label_23</zorder>
+   <layout class="QVBoxLayout" name="verticalLayout_main" stretch="0,0,3,2">
+    <item>
+     <widget class="QLabel" name="label">
+      <property name="font">
+       <font>
+        <pointsize>16</pointsize>
+        <weight>75</weight>
+        <bold>true</bold>
+       </font>
+      </property>
+      <property name="text">
+       <string>MICROCONTROLLER TESTER</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignCenter</set>
+      </property>
+     </widget>
+    </item>
+    <item>
+     <widget class="QGroupBox" name="groupBox_connection">
+      <property name="title">
+       <string>Connection</string>
+      </property>
+      <layout class="QHBoxLayout" name="horizontalLayout_connection">
+       <item>
+        <widget class="QLabel" name="label_23">
+         <property name="text">
+          <string>Serial port:</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QComboBox" name="serial_port_liste">
+         <property name="sizePolicy">
+          <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+           <horstretch>1</horstretch>
+           <verstretch>0</verstretch>
+          </sizepolicy>
+         </property>
+         <property name="minimumSize">
+          <size>
+           <width>200</width>
+           <height>0</height>
+          </size>
+         </property>
+         <property name="toolTip">
+          <string>Detected serial ports (refreshed automatically while disconnected)</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="refreshPortsButton">
+         <property name="toolTip">
+          <string>Rescan serial ports (F5)</string>
+         </property>
+         <property name="text">
+          <string>Refresh</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QLabel" name="label_baud">
+         <property name="text">
+          <string>Baud:</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QComboBox" name="baudrate_liste">
+         <property name="minimumSize">
+          <size>
+           <width>90</width>
+           <height>0</height>
+          </size>
+         </property>
+         <property name="toolTip">
+          <string>Baud rate (pick one or type a custom value)</string>
+         </property>
+         <property name="editable">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="connectButton">
+         <property name="text">
+          <string>Connect</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="disconnectButton">
+         <property name="text">
+          <string>Disconnect</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QPushButton" name="allZeroButton">
+         <property name="toolTip">
+          <string>All PWM channels to 0 % and all LEDs off, whatever the active tab (Esc)</string>
+         </property>
+         <property name="text">
+          <string>TOUT À ZÉRO</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <spacer name="horizontalSpacer_connection">
+         <property name="orientation">
+          <enum>Qt::Horizontal</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>10</width>
+           <height>20</height>
+          </size>
+         </property>
+        </spacer>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="nrf_state">
+         <property name="text">
+          <string>NRF</string>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <widget class="QCheckBox" name="esp32_state">
+         <property name="text">
+          <string>ESP32</string>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </item>
+    <item>
+     <widget class="QTabWidget" name="testTabs">
+      <property name="toolTip">
+       <string>Test mode: only the commands of the active tab are sent</string>
+      </property>
+      <property name="currentIndex">
+       <number>0</number>
+      </property>
+      <widget class="QWidget" name="tab_all">
+       <attribute name="title">
+        <string>All</string>
+       </attribute>
+       <layout class="QGridLayout" name="gridLayout_all" columnstretch="1,3">
+        <item row="0" column="0" rowspan="3">
+         <widget class="QGroupBox" name="groupBox_all_pwm">
+          <property name="title">
+           <string>PWM duty cycle</string>
+          </property>
+          <layout class="QVBoxLayout" name="layout_all_pwm">
+           <property name="leftMargin">
+            <number>2</number>
+           </property>
+           <property name="topMargin">
+            <number>2</number>
+           </property>
+           <property name="rightMargin">
+            <number>2</number>
+           </property>
+           <property name="bottomMargin">
+            <number>2</number>
+           </property>
+          </layout>
+         </widget>
+        </item>
+        <item row="0" column="1">
+         <widget class="QGroupBox" name="groupBox_all_led">
+          <property name="title">
+           <string>LEDs</string>
+          </property>
+          <layout class="QVBoxLayout" name="layout_all_led">
+           <property name="leftMargin">
+            <number>2</number>
+           </property>
+           <property name="topMargin">
+            <number>2</number>
+           </property>
+           <property name="rightMargin">
+            <number>2</number>
+           </property>
+           <property name="bottomMargin">
+            <number>2</number>
+           </property>
+          </layout>
+         </widget>
+        </item>
+        <item row="1" column="1">
+         <widget class="QGroupBox" name="groupBox_all_adc">
+          <property name="title">
+           <string>Phase currents / voltage</string>
+          </property>
+          <layout class="QVBoxLayout" name="layout_all_adc">
+           <property name="leftMargin">
+            <number>2</number>
+           </property>
+           <property name="topMargin">
+            <number>2</number>
+           </property>
+           <property name="rightMargin">
+            <number>2</number>
+           </property>
+           <property name="bottomMargin">
+            <number>2</number>
+           </property>
+          </layout>
+         </widget>
+        </item>
+        <item row="2" column="1">
+         <widget class="QGroupBox" name="groupBox_all_hall">
+          <property name="title">
+           <string>Hall sensors</string>
+          </property>
+          <layout class="QVBoxLayout" name="layout_all_hall">
+           <property name="leftMargin">
+            <number>2</number>
+           </property>
+           <property name="topMargin">
+            <number>2</number>
+           </property>
+           <property name="rightMargin">
+            <number>2</number>
+           </property>
+           <property name="bottomMargin">
+            <number>2</number>
+           </property>
+          </layout>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="tab_pwm">
+       <attribute name="title">
+        <string>PWM</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="layout_tab_pwm">
+        <item>
+         <widget class="QWidget" name="panel_pwm">
+          <layout class="QGridLayout" name="gridLayout_pwm">
+           <item row="0" column="0">
+            <widget class="QLabel" name="label_18">
+             <property name="text">
+              <string>PWM 1</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QLabel" name="label_19">
+             <property name="text">
+              <string>PWM 2</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="2">
+            <widget class="QLabel" name="label_20">
+             <property name="text">
+              <string>PWM 3</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0" alignment="Qt::AlignHCenter">
+            <widget class="QSlider" name="verticalSlider_pwm1">
+             <property name="minimumSize">
+              <size>
+               <width>31</width>
+               <height>140</height>
+              </size>
+             </property>
+             <property name="maximum">
+              <number>100</number>
+             </property>
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1" alignment="Qt::AlignHCenter">
+            <widget class="QSlider" name="verticalSlider_pwm2">
+             <property name="minimumSize">
+              <size>
+               <width>31</width>
+               <height>140</height>
+              </size>
+             </property>
+             <property name="maximum">
+              <number>100</number>
+             </property>
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="2" alignment="Qt::AlignHCenter">
+            <widget class="QSlider" name="verticalSlider_pwm3">
+             <property name="minimumSize">
+              <size>
+               <width>31</width>
+               <height>140</height>
+              </size>
+             </property>
+             <property name="maximum">
+              <number>100</number>
+             </property>
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="0">
+            <widget class="QLabel" name="pwm_value1">
+             <property name="font">
+              <font>
+               <weight>75</weight>
+               <bold>true</bold>
+              </font>
+             </property>
+             <property name="text">
+              <string>0%</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <widget class="QLabel" name="pwm_value2">
+             <property name="font">
+              <font>
+               <weight>75</weight>
+               <bold>true</bold>
+              </font>
+             </property>
+             <property name="text">
+              <string>0%</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="2">
+            <widget class="QLabel" name="pwm_value3">
+             <property name="font">
+              <font>
+               <weight>75</weight>
+               <bold>true</bold>
+              </font>
+             </property>
+             <property name="text">
+              <string>0%</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="tab_led">
+       <attribute name="title">
+        <string>LED</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="layout_tab_led">
+        <item>
+         <widget class="QWidget" name="panel_led">
+          <layout class="QGridLayout" name="gridLayout_leds">
+           <item row="0" column="0">
+            <widget class="QLabel" name="label_22">
+             <property name="text">
+              <string>LED 1 (red)</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QLabel" name="label_16">
+             <property name="text">
+              <string>LED 2 (green)</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="2">
+            <widget class="QLabel" name="label_17">
+             <property name="text">
+              <string>LED 3</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0" alignment="Qt::AlignHCenter">
+            <widget class="QPushButton" name="ledOnButton_1">
+             <property name="text">
+              <string>ON</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1" alignment="Qt::AlignHCenter">
+            <widget class="QPushButton" name="ledOnButton_2">
+             <property name="text">
+              <string>ON</string>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="2" alignment="Qt::AlignHCenter">
+            <widget class="QPushButton" name="ledOnButton_3">
+             <property name="text">
+              <string>ON</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="0" colspan="3">
+            <spacer name="verticalSpacer_leds">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>10</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="tab_adc">
+       <attribute name="title">
+        <string>ADC</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="layout_tab_adc">
+        <item>
+         <widget class="QWidget" name="panel_adc">
+          <layout class="QGridLayout" name="gridLayout_currents">
+           <item row="0" column="0">
+            <widget class="QLabel" name="label_21">
+             <property name="text">
+              <string>Ia (A)</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QLabel" name="label_11">
+             <property name="text">
+              <string>Ib (A)</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="2">
+            <widget class="QLabel" name="label_12">
+             <property name="text">
+              <string>Ic (A)</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="3">
+            <widget class="QLabel" name="label_13">
+             <property name="text">
+              <string>Power Voltage (V)</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLCDNumber" name="lcdNumber_ia">
+             <property name="minimumSize">
+              <size>
+               <width>120</width>
+               <height>60</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>16777215</width>
+               <height>80</height>
+              </size>
+             </property>
+             <property name="segmentStyle">
+              <enum>QLCDNumber::Filled</enum>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QLCDNumber" name="lcdNumber_ib">
+             <property name="minimumSize">
+              <size>
+               <width>120</width>
+               <height>60</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>16777215</width>
+               <height>80</height>
+              </size>
+             </property>
+             <property name="segmentStyle">
+              <enum>QLCDNumber::Filled</enum>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="2">
+            <widget class="QLCDNumber" name="lcdNumber_ic">
+             <property name="minimumSize">
+              <size>
+               <width>120</width>
+               <height>60</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>16777215</width>
+               <height>80</height>
+              </size>
+             </property>
+             <property name="segmentStyle">
+              <enum>QLCDNumber::Filled</enum>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="3">
+            <widget class="QLCDNumber" name="lcdNumber_voltage">
+             <property name="minimumSize">
+              <size>
+               <width>120</width>
+               <height>60</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>16777215</width>
+               <height>80</height>
+              </size>
+             </property>
+             <property name="segmentStyle">
+              <enum>QLCDNumber::Filled</enum>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="0" colspan="4">
+            <spacer name="verticalSpacer_adc">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>10</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="tab_hall">
+       <attribute name="title">
+        <string>Hall</string>
+       </attribute>
+       <layout class="QVBoxLayout" name="layout_tab_hall">
+        <item>
+         <widget class="QWidget" name="panel_hall">
+          <layout class="QGridLayout" name="gridLayout_hall">
+           <item row="0" column="0">
+            <widget class="QLabel" name="label_hall_title">
+             <property name="text">
+              <string>Hall state</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QLabel" name="hall_state_value">
+             <property name="font">
+              <font>
+               <pointsize>28</pointsize>
+               <weight>75</weight>
+               <bold>true</bold>
+              </font>
+             </property>
+             <property name="text">
+              <string>--</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="2">
+            <widget class="QLabel" name="hall_status">
+             <property name="text">
+              <string>--</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="3">
+            <spacer name="horizontalSpacer_hall">
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item row="1" column="0" colspan="4">
+            <widget class="QLabel" name="label_hall_hint">
+             <property name="text">
+              <string>Sends HALL;0;0 periodically. State 1 to 6 = OK (rotor sector), 0 or 7 = sensor fault.</string>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="0" colspan="4">
+            <spacer name="verticalSpacer_hall">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>10</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </widget>
+    </item>
+    <item>
+     <widget class="QGroupBox" name="groupBox_console">
+      <property name="title">
+       <string>Console (&gt;&gt; sent, &lt;&lt; received)</string>
+      </property>
+      <layout class="QVBoxLayout" name="verticalLayout_console">
+       <item>
+        <widget class="QPlainTextEdit" name="console_output">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>120</height>
+          </size>
+         </property>
+         <property name="font">
+          <font>
+           <family>Consolas</family>
+           <pointsize>9</pointsize>
+          </font>
+         </property>
+         <property name="readOnly">
+          <bool>true</bool>
+         </property>
+         <property name="lineWrapMode">
+          <enum>QPlainTextEdit::NoWrap</enum>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QHBoxLayout" name="horizontalLayout_console_input">
+         <item>
+          <widget class="QLineEdit" name="console_input">
+           <property name="toolTip">
+            <string>Type a frame and press Enter, e.g. HALL;0;0 or PWM;1;20</string>
+           </property>
+           <property name="placeholderText">
+            <string>Manual frame, e.g. HALL;0;0</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="console_send_button">
+           <property name="text">
+            <string>Send</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="console_clear_button">
+           <property name="text">
+            <string>Clear</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+      </layout>
+     </widget>
+    </item>
+   </layout>
   </widget>
-  <widget class="QMenuBar" name="menubar">
-   <property name="geometry">
-    <rect>
-     <x>0</x>
-     <y>0</y>
-     <width>800</width>
-     <height>22</height>
-    </rect>
-   </property>
-  </widget>
-  <widget class="QStatusBar" name="statusbar"/>
+  <widget class="QStatusBar" name="statusbar" />
  </widget>
- <resources/>
- <connections/>
+ <resources />
+ <connections />
 </ui>
