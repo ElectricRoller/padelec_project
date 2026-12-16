@@ -446,72 +446,70 @@ Technology:
 - PyQt5
 - pyserial
 
-Main file:
+Files:
 
-interface.py
+- interface.py – main window (entry point)
+- serial_worker.py – serial link in a background QThread
+- config.py / config.json – configurable parameters
+- UI/main.ui – layout (Qt Designer)
+
+## Setup & run
+
+From the repository root (the venv is ignored by git):
+
+    py -3 -m venv GUI/.venv
+    GUI/.venv/Scripts/python -m pip install -r GUI/requirements.txt
+    GUI/.venv/Scripts/python GUI/interface.py
 
 ---
 
 ## Features
 
-### PWM Control
+### Connection
 
-3 sliders:
+- Serial ports are detected automatically (list refreshed every 2 s while disconnected, or with Refresh / F5).
+- Baud rate is selectable (or typed). The last port and baud rate are remembered.
+- Connect / Disconnect; status shown in the status bar. A lost link (cable unplugged) is reported.
+- On Disconnect or window close, all PWM channels are set to 0 first (configurable).
 
-- PWM1
-- PWM2
-- PWM3
+### Test modes (tabs)
 
-Each slider sends:
+The GUI opens on the **All** tab: an overview with every function on one page.
+The other tabs isolate one function each. Only the commands of the active tab are
+sent. Switching tab sends nothing: a PWM set on the PWM tab keeps running while you
+read currents on the ADC tab.
 
-PWM;channel;value
+| Tab | Content | Frames sent |
+|-----|---------|-------------|
+| All (default) | PWM, LEDs, currents and Hall together | PWM/LED frames on change + `ADC;0;0` and `HALL;0;0` every `polling.period_ms` |
+| PWM | 3 sliders | `PWM;n;value` on change only (latest value) → `OK:value` / `KO` |
+| LED | LED 1 (red), LED 2 (green), LED 3 (local only, no firmware LED) | `LED;n;0/1` on click → `OK` / `KO` |
+| ADC | Ia, Ib (A); Ic and voltage stay `--` until the firmware sends them | `ADC;0;0` every `polling.period_ms` → `ADC:ia,ib` |
+| Hall | Hall state + OK / sensor fault | `HALL;0;0` every `polling.period_ms` → `HALL:n` (1–6 = OK, 0 or 7 = sensor fault) |
 
----
+### TOUT À ZÉRO
 
-### ADC Acquisition
+Always visible (shortcut **Esc**), works whatever the active tab:
+sends `PWM;1..3;0` and `LED;1;0`, `LED;2;0`, and resets the sliders/LED buttons.
 
-GUI periodically sends:
+### Console
 
-ADC;0;0
+Shows every frame with a timestamp: `>>` sent, `<<` received, `!!` no reply (timeout).
+A manual frame can be typed under the console (Enter or Send), e.g. `HALL;0;0`
+or `PWM;9;50` to check that the STM32 answers `KO`. Clear empties the console.
 
-Expected STM32 response:
+### Configuration – GUI/config.json
 
-ADC:value1,value2
-
-Displayed on LCD widgets:
-
-- IA
-- IB
-- IC
-
----
-
-### Serial Communication
-
-Class:
-
-SerialThread
-
-Responsibilities:
-
-- Open serial port
-- Send PWM commands
-- Read responses
-- Update GUI
-
-Default baudrate:
-
-115200
-
----
-
-### Available Widgets
-
-- PWM sliders
-- Current displays
-- Voltage display
-- Velocity display
-- Serial port selector
+| Key | Meaning |
+|-----|---------|
+| serial.default_port | Port preselected on first launch (e.g. "COM5") |
+| serial.baudrate / serial.baudrates | Default baud rate / list offered |
+| serial.timeout_s | Reply timeout per command |
+| polling.period_ms | Polling period of the All / ADC / Hall tabs |
+| pwm.max_percent | Slider upper limit |
+| pwm.zero_on_disconnect | Send PWM 0 on all channels before disconnecting |
+| ui.port_autorefresh_ms | Port list auto-refresh period (0 = off) |
+| console.max_lines | Lines kept in the console |
 
 ---
 
